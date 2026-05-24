@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Coding Quest!</title>
+    <style>
+        /* --- Kid-Vibrant Global Theme Styles --- */
+        :root {
+            --sunny-yellow: #fff9db;
+            --sky-blue: #e8f4fd;
+            --bubblegum-pink: #fce4ec;
+            --mint-green: #2ecc71;
+            --coral-red: #ff7675;
+            --purple-magic: #a55eea;
+            --deep-charcoal: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #fff9db, #e8f4fd, #fce4ec, #e8f4fd);
+            background-size: 400% 400%;
+            animation: fluidBackground 20s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: var(--deep-charcoal);
+            padding: 20px;
+        }
+
+        /* Moving Background Animation */
+        @keyframes fluidBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Game Containers --- */
+        #game-wrapper {
+            background: white;
+            border: 6px solid var(--deep-charcoal);
+            border-radius: 30px;
+            box-shadow: 12px 12px 0px var(--deep-charcoal);
+            width: 100%;
+            max-width: 750px;
+            min-height: 580px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            flex-grow: 1;
+            width: 100%;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Fun Animations --- */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounceSuccess {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); background-color: var(--mint-green); color: white; border-color: var(--deep-charcoal); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* --- Comic UI Buttons & Badges --- */
+        .btn-comic {
+            background-color: var(--purple-magic);
+            color: white;
+            border: 4px solid var(--deep-charcoal);
+            border-radius: 20px;
+            padding: 15px 35px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0px 6px 0px var(--deep-charcoal);
+            transition: all 0.1s ease;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .btn-comic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 8px 0px var(--deep-charcoal);
+        }
+
+        .btn-comic:active {
+            transform: translateY(4px);
+            box-shadow: 0px 2px 0px var(--deep-charcoal);
+        }
+
+        .badge-comic {
+            background: #fff;
+            border: 3px solid var(--deep-charcoal);
+            padding: 5px 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            display: inline-block;
+        }
+
+        /* --- Gameplay Specific Layouts --- */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .timer-bar-container {
+            width: 100%;
+            height: 14px;
+            background: #dfe6e9;
+            border: 3px solid var(--deep-charcoal);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #timer-fill {
+            width: 100%;
+            height: 100%;
+            background: var(--coral-red);
+            transition: width 1s linear;
+        }
+
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .code-window {
+            background: #2d3436;
+            color: #fab1a0;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid var(--deep-charcoal);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-align: left;
+            margin-bottom: 20px;
+            width: 100%;
+            white-space: pre-wrap;
+            font-size: 16px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .opt-btn {
+    background: white;
+    border: 3px solid var(--deep-charcoal);
+    border-radius: 15px;
+    padding: 12px 20px;
+    font-size: 16px;
+    text-align: left;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0px 4px 0px var(--deep-charcoal);
+    transition: transform 0.1s;
+    /* FIX: This forces buttons to show line breaks and tabs correctly */
+    white-space: pre-wrap; 
+    font-family: inherit;
+}
+        .opt-btn:hover:not(:disabled) {
+            background: #f1f2f6;
+            transform: translateY(-2px);
+        }
+
+        .opt-btn.correct-pop {
+            animation: bounceSuccess 0.5s ease forwards;
+            border-color: var(--deep-charcoal);
+        }
+
+        .opt-btn.wrong-shake {
+            animation: shakeError 0.4s ease forwards;
+            background-color: var(--coral-red);
+            color: white;
+        }
+
+        /* --- Drag and Drop Interface --- */
+        #drag-drop-container {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .pool-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            text-align: left;
+            color: #636e72;
+        }
+
+        .drag-source-wrapper {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px dashed var(--deep-charcoal);
+            margin-bottom: 15px;
+            min-height: 70px;
+        }
+
+        .draggable-block {
+            background: var(--sunny-yellow);
+            border: 3px solid var(--deep-charcoal);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: bold;
+            cursor: grab;
+            box-shadow: 0 3px 0 var(--deep-charcoal);
+        }
+
+        .draggable-block:active {
+            cursor: grabbing;
+        }
+
+        .target-matrix {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .matching-target-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border: 3px solid var(--deep-charcoal);
+            border-radius: 15px;
+            padding: 8px 15px;
+            gap: 15px;
+        }
+
+        .matching-target-row > span {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .drop-zone {
+            width: 160px;
+            height: 44px;
+            border: 3px dashed #b2bec3;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            transition: background 0.2s;
+        }
+
+        .drop-zone.hovered {
+            background: #dfe6e9;
+            border-color: var(--deep-charcoal);
+        }
+
+        /* --- Explanations / Alerts Panel --- */
+        #hint-explanation-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f2f6;
+            border: 3px solid var(--deep-charcoal);
+            border-radius: 15px;
+            width: 100%;
+            display: none;
+            text-align: left;
+        }
+
+        /* --- Splash Graphics --- */
+        .mascot-avatar {
+            font-size: 80px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: floatMascot 3s ease-in-out infinite;
+        }
+
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-wrapper">
+        
+        <!-- SCREEN 1: WELCOME SCREEN -->
+        <div id="screen-welcome" class="screen active">
+            <span class="mascot-avatar"></span>
+            <h1 style="font-size: 42px; margin-bottom: 10px;">Python Quest!</h1>
+            <p style="font-size: 18px; color: #636e72; margin-bottom: 20px; max-width: 80%;">
+                Become a coding wizard! Solve 30 playful puzzles, track down bugs, and conquer all 3 levels!
+            </p>
+            <button class="btn-comic" onclick="launchQuest()">Start Quest! </button>
+        </div>
+
+        <!-- SCREEN 2: GAMEPLAY PLAYGROUND -->
+        <div id="screen-gameplay" class="screen">
+            <div class="game-header">
+                <span id="lvl-badge" class="badge-comic" style="background: var(--sunny-yellow);">Level 1</span>
+                <span id="quest-idx" class="badge-comic">Q: 1/30</span>
+                <span id="live-score" class="badge-comic" style="background: #e8f4fd;">✨ 0 Pts</span>
+            </div>
+
+            <!-- Timer system bar slider -->
+            <div class="timer-bar-container">
+                <div id="timer-fill"></div>
+            </div>
+
+            <div id="prompt-question-text" class="question-text">Question Prompt text goes here?</div>
+            
+            <div id="code-display-block" class="code-window">print("Hello World")</div>
+
+            <!-- Container for standard button question structures -->
+            <div id="answers-layout-box" class="answers-grid"></div>
+
+            <!-- Container for puzzle matching question structures -->
+            <div id="drag-drop-container">
+                <div class="pool-title">Drag Items from Here:</div>
+                <div id="drag-source-pool" class="drag-source-wrapper"></div>
+                <div class="pool-title">Drop into Matching Baskets:</div>
+                <div id="drop-target-pool" class="target-matrix"></div>
+                <button id="submit-drag-btn" class="btn-comic" style="font-size: 16px; padding: 8px 20px; margin-top: 15px;" onclick="evaluateDragMatching()">Check My Matches! ✔️</button>
+            </div>
+
+            <!-- Feedback Notice Panel -->
+            <div id="hint-explanation-panel">
+                <b style="color: var(--purple-magic); font-size: 18px;">Explanation :</b>
+                <p id="hint-explanation-text" style="margin-top: 5px; font-size: 15px; font-weight: bold;"></p>
+                <button id="next-step-btn" class="btn-comic" style="font-size: 16px; padding: 8px 25px; margin-top: 10px; width: 100%;" onclick="advanceWorkflow()">Continue</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: LEVEL CHECKPOINT BREAK -->
+        <div id="screen-checkpoint" class="screen">
+            <span style="font-size: 70px;">🎉</span>
+            <h2 style="font-size: 32px; margin-bottom: 10px;">Level Cleared!</h2>
+            <p id="checkpoint-status-text" style="font-size: 18px; margin-bottom: 20px; font-weight: bold;"></p>
+            <button class="btn-comic" onclick="loadNextLevel()">Power Up to Next Level! 💪</button>
+        </div>
+
+        <!-- SCREEN 4: FINAL SCORECARD REPORT -->
+        <div id="screen-scorecard" class="screen">
+            <span style="font-size: 80px;">🏆</span>
+            <h2 style="font-size: 36px; margin-bottom: 15px;">Quest Complete!</h2>
+            
+            <div style="background: #f1f2f6; border: 3px solid var(--deep-charcoal); padding: 20px; border-radius: 20px; width: 100%; text-align: left; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold;"><span>Level 1 Syntax:</span><span id="sheet-l1-status"></span></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold;"><span>Level 2 Loops:</span><span id="sheet-l2-status"></span></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold;"><span>Level 3 Arithmetic:</span><span id="sheet-l3-status"></span></div>
+                <hr style="border: 1px solid var(--deep-charcoal); margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: bold;"><span>Final Score:</span><span id="sheet-total-score">0</span> / 300 Pts</div>
+            </div>
+
+            <p id="final-cheer-banner" style="font-size: 18px; font-weight: bold; margin-bottom: 20px; padding: 0 10px;"></p>
+            <button class="btn-comic" onclick="resetQuestEngine()">Play Again! 🔄</button>
+        </div>
+
+    </div>
+
+    <!-- --- Game Engine Logic --- -->
+    <script>
+    // --- Complete 30 Question Dataset Matrix ---
+  // --- Complete 30 Question Dataset Matrix (100% Multiple Choice & Safe Syntax Indentation) ---
+  // --- Advanced 30 Question Dataset Matrix (Output Tracing & Error Spotting) ---
+ // --- Advanced 30 Question Dataset Matrix (Output Tracing & Error Spotting - No Functions) ---
+    // --- Advanced 30 Question Dataset Matrix (Output Tracing & Error Spotting - No Functions, No String Manipulation) ---
+    const dataset = [
+        // LEVEL 1: FIND THE OUTPUT (Tracking variables, arrays, & execution loops)
+        { id: 1, lvl: 1, type: "choice", q: "What is the output of this variable updating sequence?", code: "a = 5\nb = a + 2\na = 10\nprint(b)", opts: ["7", "12", "5", "10"], ans: 0, exp: "Changing 'a' later doesn't automatically change 'b'. 'b' calculated its value when 'a' was 5." },
+        { id: 2, lvl: 1, type: "choice", q: "What is the final value of the result variable after this math runs?", code: "result = 10\nresult = result * 2\nresult = result + 5\nprint(result)", opts: ["25", "70", "20", "30"], ans: 0, exp: "Following execution order: 10 * 2 = 20, then 20 + 5 = 25." },
+        { id: 3, lvl: 1, type: "choice", q: "Predict the final value of 'total' after this loop finishes:", code: "total = 0\nfor i in range(4):\n    total = total + i\nprint(total)", opts: ["10", "6", "4", "0"], ans: 1, exp: "The loop adds 0, then 1, then 2, then 3. Total: 0 + 1 + 2 + 3 = 6." },
+        { id: 4, lvl: 1, type: "choice", q: "What is the output when performing a calculation directly inside a comparison?", code: "x = 8\nprint(x + 2 == 10)", opts: ["True", "False", "10", "Error"], ans: 0, exp: "Python evaluates the math (8 + 2 = 10) first, and then checks if 10 equals 10, which is True." },
+        { id: 5, lvl: 1, type: "choice", q: "What gets printed out by this counter sequence?", code: "count = 10\nwhile count > 4:\n    count = count - 3\nprint(count)", opts: ["7", "4", "1", "10"], ans: 1, exp: "First loop: count drops to 7. Second loop: count drops to 4. Then 4 > 4 is false, loop exits." },
+        { id: 6, lvl: 1, type: "choice", q: "What is the printed result of this list index manipulation?", code: "items = [10, 20, 30]\nitems[1] = 99\nprint(items)", opts: ["[99, 20, 30]", "[10, 99, 30]", "[10, 20, 99]", "Error"], ans: 1, exp: "Python lists are 0-indexed. Index 1 changes the second item (20) to 99." },
+        { id: 7, lvl: 1, type: "choice", q: "What is the result when tracking the length of this multi-item collection?", code: "nums = [100, 200, 300, 400]\nprint(len(nums))", opts: ["4", "3", "400", "Error"], ans: 0, exp: "The len() function counts the total number of items stored inside the list wrapper, which is 4." },
+        { id: 8, lvl: 1, type: "choice", q: "What does this code output when using the min() function on integers?", code: "scores = [45, 82, 12, 94]\nprint(min(scores))", opts: ["94", "45", "12", "Error"], ans: 2, exp: "The min() built-in function scans the entire list collection and returns the lowest numerical value." },
+        { id: 9, lvl: 1, type: "choice", q: "What is the exact output of this boolean conditional logic test?", code: "has_key = True\nhas_coin = False\nif has_key or has_coin:\n    print(1)\nelse:\n    print(0)", opts: ["1", "0", "True", "False"], ans: 0, exp: "The 'or' keyword requires only one side to be True. Since has_key is True, the 'if' block executes and prints 1." },
+        { id: 10, lvl: 1, type: "choice", q: "What prints out when appending an element to a numerical list?", code: "data = [10, 20]\ndata.append(30)\nprint(len(data))", opts: ["2", "3", "4", "30"], ans: 1, exp: "Appending adds one structural item to the end of the collection, shifting its length count from 2 to 3." },
+
+        // LEVEL 2: BUG HUNTS (Spotting structural flaws, logic blocks, and data type bugs)
+        { id: 11, lvl: 2, type: "choice", q: "Where is the hidden bug in this dynamic input comparison layout?", code: "user_num = input()\nif user_num > 5:\n    print(1)", opts: ["The input() command is entirely unassigned", "input() always collects text; comparing a text string to an integer causes a crash", "The comparison line is missing parentheses", "There is no error here"], ans: 1, exp: "The input() function always captures text. To check it against the integer 5, it must be wrapped: int(input())." },
+        { id: 12, lvl: 2, type: "choice", q: "Identify the line containing a critical structural indentation bug:", code: "x = 5\nif x == 5:\nprint(100)\nelse:\n    print(0)", opts: ["Line 1: assignment symbol is illegal", "Line 3: print(100) must be indented under the 'if' branch", "Line 4: the 'else' keyword must be indented", "Line 5: print statement missing parameters"], ans: 1, exp: "Python forces mandatory spaces or tabs to determine exactly what lines run inside code blocks." },
+        { id: 13, lvl: 2, type: "choice", q: "Which line will crash the script with an out-of-bounds error?", code: "1: scores = [85, 90]\n2: print(scores[0])\n3: print(scores[2])", opts: ["Line 1", "Line 2", "Line 3", "None of them"], ans: 2, exp: "The list only holds index positions 0 and 1. Requesting index 2 throws an IndexError." },
+        { id: 14, lvl: 2, type: "choice", q: "Spot the structural syntax typo that breaks this loop calculation line:", code: "for i in range(5)\n    print(i)", opts: ["The control variable name 'i' is reserved", "Missing a trailing colon (:) at the end of the 'for' statement", "range(5) demands two parameters", "The print function needs to be capitalized"], ans: 1, exp: "Loops and condition statements must always terminate with a colon (:) to tell Python an indented block follows." },
+        { id: 15, lvl: 2, type: "choice", q: "Why will this loop run forever and freeze the execution window?", code: "x = 1\nwhile x < 5:\n    print(x)\n    x - 1", opts: ["Line 2: while conditions are strictly illegal with integers", "Line 4: it calculates the math but never updates 'x', so x stays 1 infinitely", "Line 3: running a print inside loops crashes automatically", "While loops must use hard brackets"], ans: 1, exp: "Writing 'x - 1' performs arithmetic in isolation but drops the result. You must write 'x = x - 1' or 'x -= 1'." },
+        { id: 16, lvl: 2, type: "choice", q: "What syntax rule is broken in this compound conditional statement?", code: "if 10 < x < 20:\n    print(1)", opts: ["Chaining math comparisons sequentially is illegal syntax", "It requires double ampersand (&&) operators instead", "There is no error; this is completely valid Python syntax", "The trailing colon must become a semicolon"], ans: 2, exp: "Python natively accepts chained comparison shortcuts! This is completely valid syntax." },
+        { id: 17, lvl: 2, type: "choice", q: "Identify the logical bug in this code intended to swap two variable values:", code: "x = 10\ny = 20\nx = y\ny = x", opts: ["You cannot assign one variable directly to another", "Line 4 attempts an assignment out of bounds", "Line 3 overwrites x completely, so line 4 just copies y back into y, failing the swap", "Variables must be cleared before resetting"], ans: 2, exp: "Once `x = y` runs, x becomes 20 and the original value 10 is erased. Swapping requires a temporary backup variable." },
+        { id: 18, lvl: 2, type: "choice", q: "What bug prevents this evaluation logic branch from compiling correctly?", code: "is_ready = True\nif is_ready = True:\n    print(1)", opts: ["True cannot be stored without quotation markers", "The condition line uses a single assignment '=' instead of comparison '=='", "The if keyword requires parenthesis packaging", "Booleans are blocked from handling blocks"], ans: 1, exp: "Testing for equal values requires the comparison operator (==). A single equals sign (=) is strictly for setting variables." },
+        { id: 19, lvl: 2, type: "choice", q: "What structural character mistake breaks this dictionary collection map?", code: "info = {1 = 101, 2 = 202}", opts: ["Dictionaries cannot wrap numerical types", "Key-to-value assignments demand colons (:), not equals symbols (=)", "Brackets must be square layout structures", "Key elements must contain quotes"], ans: 1, exp: "Dictionary assignments pair associations using a colon literal separator, like `{1: 101, 2: 202}`." },
+        { id: 20, lvl: 2, type: "choice", q: "What happens if this list removal line is executed directly?", code: "nums = [1, 2, 3]\nnums.remove(99)", opts: ["The engine ignores it and passes on silently", "It automatically drops the terminal element instead", "It crashes with a ValueError because the element isn't inside the target list", "It creates an indentation system exception"], ans: 2, exp: "The remove() function demands that the target payload value exist inside the list, otherwise a ValueError crashes the code." },
+
+        // LEVEL 3: ADVANCED LOGIC & EDGE CASES (Deep code tracing & math priorities)
+        { id: 21, lvl: 3, type: "choice", q: "What is the exact data type of the resulting division assignment?", code: "result = 10 / 2\nprint(type(result))", opts: ["<class 'int'>", "<class 'float'>", "<class 'double'>", "<class 'bool'>"], ans: 1, exp: "The single slash division operator (/) always returns a float type in Python, even if the division is clean (5.0)." },
+        { id: 22, lvl: 3, type: "choice", q: "Trace the nested conditions closely. What is the printed output value?", code: "x = 12\nif x > 5:\n    if x < 10:\n        print(1)\n    else:\n        print(2)", opts: ["1", "2", "12", "Nothing prints"], ans: 1, exp: "12 is greater than 5, passing into the outer block. However, 12 is NOT less than 10, running the nested 'else' pathway." },
+        { id: 23, lvl: 3, type: "choice", q: "What is the evaluated output of this double-slash division operator?", code: "print(11 // 3)", opts: ["3.66666666667", "3", "2", "4"], ans: 1, exp: "The double slash (//) is floor division. It drops the decimal fractional part entirely and rounds down to the nearest whole integer." },
+        { id: 24, lvl: 3, type: "choice", q: "Predict the final tracking item printed out by this step-range loop system:", code: "for x in range(0, 7, 3):\n    print(x)", opts: ["0 7 3", "0 3 6", "3 6", "0 3 6 7"], ans: 1, exp: "range(start, stop, step) steps by 3. It triggers operations at index positions 0, 3, and 6 before hitting the limit." },
+        { id: 25, lvl: 3, type: "choice", q: "What array layout structure gets output by this collection multiplication script?", code: "box = [0] * 3\nbox[1] = 5\nprint(box)", opts: ["[5, 5, 5]", "[0, 5, 0]", "[5, 0, 0]", "Error"], ans: 1, exp: "`[0] * 3` creates a populated template array `[0, 0, 0]`. Updating index pos 1 targets the center element." },
+        { id: 26, lvl: 3, type: "choice", q: "What is the logical result when treating an integer zero as a boolean condition filter?", code: "x = 0\nif x:\n    print(1)\nelse:\n    print(2)", opts: ["1", "2", "0", "Error"], ans: 1, exp: "In Python, numerical 0 is structurally considered 'Falsy'. This automatically routes execution straight down the else branch." },
+        { id: 27, lvl: 3, type: "choice", q: "What is the terminal printed output of this compound conditional evaluation?", code: "x = 5\ny = 10\nprint(x > 3 and y < 5 or x == 5)", opts: ["True", "False", "Error", "None"], ans: 0, exp: "Operator precedence rules process 'and' gates first. (True and False) yields False. Then checking `False or True` evaluates to True." },
+        { id: 28, lvl: 3, type: "choice", q: "What numerical value is processed by tracking this collection pop sequence?", code: "nums = [10, 20, 30]\nval = nums.pop(0)\nprint(val)", opts: ["30", "20", "10", "[20, 30]"], ans: 2, exp: "While pop() empty defaults to the absolute end, passing index 0 forces the extraction of the first element (10)." },
+        { id: 29, lvl: 3, type: "choice", q: "What happens when executing this boolean addition arithmetic statement?", code: "print(True + True)", opts: ["TrueTrue", "Error", "2", "1"], ans: 2, exp: "Internally, Python handles booleans as integers where True defaults to 1 and False defaults to 0. So, 1 + 1 = 2." },
+        { id: 30, lvl: 3, type: "choice", q: "What will be the final terminal calculation computation output processed here?", code: "print(2 ** 3)", opts: ["5", "6", "8", "9"], ans: 2, exp: "The double asterisk symbol (**) acts as the exponentiation operator. 2 cubed (2 × 2 × 2) calculates out to 8." }
+    ];
+
+    // --- Core Game Engine Variables ---
+    let activeIndex = 0; 
+    let scoreTotal = 0;
+    let secondsLeft = 50;
+    let clockTracker = null;
+    let stageLevelTracker = { l1: false, l2: false, l3: false };
+    let currentDragTargetMapping = {};
+
+    // --- Launch System Initializer ---
+    function launchQuest() {
+        activeIndex = 0;
+        scoreTotal = 0;
+        stageLevelTracker = { l1: false, l2: false, l3: false };
+        
+        // Render step operates first to populate layout DOM contexts safely
+        renderQuestionScenario();
+        navigateToPage("screen-gameplay");
+    }
+
+    // --- Vibrant Dynamic Screen Router Navigation ---
+    function navigateToPage(targetScreenId) {
+        document.querySelectorAll('.screen').forEach(view => view.classList.remove('active'));
+        
+        const targetView = document.getElementById(targetScreenId);
+        if (targetView) {
+            targetView.classList.add('active');
+        }
+        
+        // Dynamically shift ambient animations matching difficulty thresholds
+        if (targetScreenId === "screen-gameplay") {
+            const currentItem = dataset[activeIndex];
+            if (currentItem) {
+                adjustLevelStyles(currentItem.lvl);
+            }
+        } else if (targetScreenId === "screen-welcome") {
+            document.body.style.background = "linear-gradient(-45deg, #fff9db, #e8f4fd, #fce4ec, #e8f4fd)";
+            document.body.style.backgroundSize = "400% 400%";
+        } else if (targetScreenId === "screen-checkpoint") {
+            document.body.style.background = "linear-gradient(-45deg, #a55eea, #e8f4fd, #2ecc71)";
+            document.body.style.backgroundSize = "400% 400%";
+        } else {
+            document.body.style.background = "linear-gradient(-45deg, #f1f2f6, #dfe6e9, #ffeaa7)";
+            document.body.style.backgroundSize = "400% 400% ";
+        }
+    }
+
+    function adjustLevelStyles(levelNum) {
+        const badge = document.getElementById('lvl-badge');
+        if (levelNum === 1) {
+            document.body.style.background = "linear-gradient(-45deg, #fff9db, #fff5b7, #e8f4fd)";
+            badge.style.backgroundColor = "var(--sunny-yellow)";
+            badge.innerText = "Level 1: Syntax 🌟";
+        } else if (levelNum === 2) {
+            document.body.style.background = "linear-gradient(-45deg, #e8f4fd, #cce6f8, #fce4ec)";
+            badge.style.backgroundColor = "var(--sky-blue)";
+            badge.innerText = "Level 2: Loops 🚀";
+        } else if (levelNum === 3) {
+            document.body.style.background = "linear-gradient(-45deg, #fce4ec, #f8bbd0, #fff9db)";
+            badge.style.backgroundColor = "var(--bubblegum-pink)";
+            badge.innerText = "Level 3: Wizard 🧙‍♂️";
+        }
+        document.body.style.backgroundSize = "400% 400%";
+    }
+
+    // --- Main Rendering Pipeline Engine ---
+    function renderQuestionScenario() {
+        clearInterval(clockTracker);
+        secondsLeft = 50;
+        updateTimerBar();
+        
+        const qItem = dataset[activeIndex];
+        if (!qItem) return;
+        
+        // Sync badge metrics text
+        adjustLevelStyles(qItem.lvl);
+        document.getElementById('quest-idx').innerText = `🧩 Q: ${activeIndex + 1}/30`;
+        document.getElementById('live-score').innerText = `✨ ${scoreTotal} Pts`;
+        document.getElementById('prompt-question-text').innerText = `${qItem.q}`;
+        
+        // Hide panels & submenus
+        document.getElementById('hint-explanation-panel').style.display = "none";
+        document.getElementById('next-step-btn').style.display = "none";
+        
+        const codeBlock = document.getElementById('code-display-block');
+        const standardChoiceContainer = document.getElementById('answers-layout-box');
+        const dragDropContainer = document.getElementById('drag-drop-container');
+        
+        standardChoiceContainer.innerHTML = "";
+        dragDropContainer.style.display = "none";
+        
+        // Format structure layouts based on specific question type keys
+        if (qItem.type === "choice") {
+            codeBlock.style.display = qItem.code ? "block" : "none";
+            if (qItem.code) codeBlock.innerText = qItem.code;
+            
+            qItem.opts.forEach((optionString, index) => {
+                const selectionButton = document.createElement('button');
+                selectionButton.className = 'opt-btn';
+                selectionButton.innerText = optionString;
+                selectionButton.onclick = () => verifyMultipleChoiceSelection(index, selectionButton);
+                standardChoiceContainer.appendChild(selectionButton);
+            });
+        } else if (qItem.type === "matching") {
+            codeBlock.style.display = "none";
+            dragDropContainer.style.display = "block";
+            initializeDragDropModule(qItem);
+        }
+
+        // Run counting countdown tracking loops
+        clockTracker = setInterval(() => {
+            secondsLeft--;
+            updateTimerBar();
+            if (secondsLeft <= 0) {
+                clearInterval(clockTracker);
+                handleTimeoutFailure();
+            }
+        }, 1000);
+    }
+
+    function updateTimerBar() {
+        const percent = (secondsLeft / 50) * 100;
+        document.getElementById('timer-fill').style.width = `${percent}%`;
+    }
+
+    // --- Choice Option Feedback Processing ---
+    function verifyMultipleChoiceSelection(selectedIdx, targetButtonElement) {
+        clearInterval(clockTracker);
+        const questionObj = dataset[activeIndex];
+        const interactionButtons = document.querySelectorAll('.opt-btn');
+        interactionButtons.forEach(btn => btn.disabled = true);
+
+        if (selectedIdx === questionObj.ans) {
+            targetButtonElement.classList.add('correct-pop');
+            scoreTotal += 10;
+            document.getElementById('live-score').innerText = `✨ ${scoreTotal} Pts`;
+        } else {
+            targetButtonElement.classList.add('wrong-shake');
+            // Reveal correct answer seamlessly
+            if (interactionButtons[questionObj.ans]) {
+                interactionButtons[questionObj.ans].classList.add('correct-pop');
+            }
+        }
+
+        displayExplanationNotice(questionObj.exp);
+    }
+
+    // --- Interactive Drag Matrix Assemblers ---
+    function initializeDragDropModule(questionData) {
+        const sourcePool = document.getElementById('drag-source-pool');
+        const targetPool = document.getElementById('drop-target-pool');
+        
+        sourcePool.innerHTML = "";
+        targetPool.innerHTML = "";
+        currentDragTargetMapping = {};
+        document.getElementById('submit-drag-btn').style.display = "inline-block";
+
+        let leftItems = questionData.pairs.map(p => p.left);
+        let rightItems = questionData.pairs.map(p => p.right);
+
+        // Randomize elements distributions mapping options
+        leftItems.sort(() => Math.random() - 0.5);
+        rightItems.sort(() => Math.random() - 0.5);
+
+        leftItems.forEach((text, i) => {
+            const dragNode = document.createElement('div');
+            dragNode.className = 'draggable-block';
+            dragNode.innerText = text;
+            dragNode.setAttribute('draggable', 'true');
+            dragNode.setAttribute('id', `drag-node-${i}`);
+            
+            dragNode.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+            });
+            sourcePool.appendChild(dragNode);
+        });
+
+        rightItems.forEach((targetLabel) => {
+            const targetRow = document.createElement('div');
+            targetRow.className = 'matching-target-row';
+            targetRow.innerHTML = `<span>${targetLabel}</span>`;
+            
+            const areaDropZone = document.createElement('div');
+            areaDropZone.className = 'drop-zone';
+            areaDropZone.setAttribute('data-target-label', targetLabel);
+            
+            areaDropZone.addEventListener('dragover', (e) => e.preventDefault());
+            areaDropZone.addEventListener('dragenter', () => areaDropZone.classList.add('hovered'));
+            areaDropZone.addEventListener('dragleave', () => areaDropZone.classList.remove('hovered'));
+            
+            areaDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                areaDropZone.classList.remove('hovered');
+                const sourceNodeId = e.dataTransfer.getData('text/plain');
+                const movingElement = document.getElementById(sourceNodeId);
+                
+                if (movingElement) {
+                    areaDropZone.innerHTML = "";
+                    areaDropZone.appendChild(movingElement);
+                    currentDragTargetMapping[targetLabel] = movingElement.innerText;
+                }
+            });
+
+            targetRow.appendChild(areaDropZone);
+            targetPool.appendChild(targetRow);
+        });
+    }
+
+    function evaluateDragMatching() {
+        clearInterval(clockTracker);
+        document.getElementById('submit-drag-btn').style.display = "none";
+        
+        const currentQuestion = dataset[activeIndex];
+        let accurateMatchesCount = 0;
+
+        currentQuestion.pairs.forEach(pair => {
+            if (currentDragTargetMapping[pair.right] === pair.left) {
+                accurateMatchesCount++;
+            }
+        });
+
+        if (accurateMatchesCount === currentQuestion.pairs.length) {
+            scoreTotal += 10;
+            document.getElementById('live-score').innerText = `✨ ${scoreTotal} Pts`;
+        }
+
+        document.querySelectorAll('.draggable-block').forEach(el => el.setAttribute('draggable', 'false'));
+        
+        const matchesRows = document.querySelectorAll('.matching-target-row');
+        matchesRows.forEach(row => {
+            const zone = row.querySelector('.drop-zone');
+            const targetLabel = zone.getAttribute('data-target-label');
+            const correspondingPair = currentQuestion.pairs.find(p => p.right === targetLabel);
+            
+            if (currentDragTargetMapping[targetLabel] === correspondingPair.left) {
+                zone.style.backgroundColor = "var(--mint-green)";
+                zone.style.borderStyle = "solid";
+                zone.style.color = "white";
+            } else {
+                zone.style.backgroundColor = "var(--coral-red)";
+                zone.style.borderStyle = "solid";
+                zone.style.color = "white";
+                zone.innerText = `${correspondingPair.left} ✔️`;
+                zone.style.fontSize = "13px";
+            }
+        });
+
+        displayExplanationNotice(currentQuestion.exp);
+    }
+
+    function handleTimeoutFailure() {
+        const item = dataset[activeIndex];
+        if (item.type === "choice") {
+            const buttons = document.querySelectorAll('.opt-btn');
+            buttons.forEach(b => b.disabled = true);
+            if (buttons[item.ans]) b[item.ans].classList.add('correct-pop');
+        } else {
+            document.getElementById('submit-drag-btn').style.display = "none";
+        }
+        displayExplanationNotice(`⏰ Time ran out! Let's review: ${item.exp}`);
+    }
+
+    function displayExplanationNotice(msgText) {
+        document.getElementById('hint-explanation-text').innerText = msgText;
+        document.getElementById('hint-explanation-panel').style.display = "block";
+        document.getElementById('next-step-btn').style.display = "inline-block";
+    }
+
+    // --- Progression Routing Controls ---
+    function advanceWorkflow() {
+        if (activeIndex === 9) {
+            stageLevelTracker.l1 = true;
+            triggerLevelBreakpointScreen();
+        } else if (activeIndex === 19) {
+            stageLevelTracker.l2 = true;
+            triggerLevelBreakpointScreen();
+        } else if (activeIndex === 29) {
+            stageLevelTracker.l3 = true;
+            terminateToScorecard();
+        } else {
+            activeIndex++;
+            renderQuestionScenario();
+            navigateToPage("screen-gameplay");
+        }
+    }
+
+    function triggerLevelBreakpointScreen() {
+        const currLvl = dataset[activeIndex].lvl;
+        document.getElementById('checkpoint-status-text').innerText = `You rocked Level ${currLvl}! Current Score Balance: ${scoreTotal} / 300 Points.`;
+        navigateToPage("screen-checkpoint");
+    }
+
+    function loadNextLevel() {
+        activeIndex++;
+        renderQuestionScenario();
+        navigateToPage("screen-gameplay");
+    }
+
+    function terminateToScorecard() {
+        navigateToPage("screen-scorecard");
+        
+        document.getElementById('sheet-l1-status').innerHTML = stageLevelTracker.l1 ? "<span style='color: var(--mint-green)'>★ Complete</span>" : "❌ Skipped";
+        document.getElementById('sheet-l2-status').innerHTML = stageLevelTracker.l2 ? "<span style='color: var(--mint-green)'>★ Complete</span>" : "❌ Skipped";
+        document.getElementById('sheet-l3-status').innerHTML = (activeIndex >= 29) ? "<span style='color: var(--mint-green)'>★ Complete</span>" : "❌ Skipped";
+
+        document.getElementById('sheet-total-score').innerText = scoreTotal;
+
+        const messageBox = document.getElementById('final-cheer-banner');
+        if (scoreTotal === 300) {
+            messageBox.innerText = "PERFECT 300! You are a legendary Python Master Wizard! ";
+            messageBox.style.color = "var(--mint-green)";
+        } else if (scoreTotal >= 200) {
+            messageBox.innerText = "🚀 Fantastic Job! You have done really well ";
+            messageBox.style.color = "var(--purple-magic)";
+        } else {
+            messageBox.innerText = " Great practice! Learning code takes time. Reset and master it! 💪";
+            messageBox.style.color = "var(--deep-charcoal)";
+        }
+    }
+
+    function resetQuestEngine() {
+        navigateToPage("screen-welcome");
+    }
+</script>
+</body>
+</html>
+
+```
